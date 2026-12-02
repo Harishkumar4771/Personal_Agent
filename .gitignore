@@ -1,2 +1,11 @@
 HACKATHON_STRATEGY.md
 ROADMAP.md
+.env
+.venv/
+__pycache__/
+*.pyc
+*.db
+.vault_dev.key
+.pytest_cache/
+.ruff_cache/
+app/static/artifacts/

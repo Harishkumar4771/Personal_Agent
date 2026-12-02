@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steward — Personal Chief of Staff</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Steward <span class="tag">Chief of Staff</span></h1>
+        <p class="subtitle">Autonomous Prep · Deterministic Guardrails · 1-Click Executive Sign-Off</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div id="status-pills" class="status-pills"></div>
+      <button id="btn-triage" class="btn btn-primary">Run Morning Triage</button>
+      <button id="btn-reset" class="btn btn-ghost">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Morning Brief Banner -->
+    <section class="brief-banner">
+      <div class="brief-copy">
+        <span class="eyebrow">MORNING ACTION BRIEF</span>
+        <h2 id="brief-headline">Loading your Chief of Staff brief…</h2>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">Items Triaged</span>
+          <strong id="kpi-triaged">0</strong>
+        </div>
+        <div class="kpi kpi-green">
+          <span class="kpi-label">Refunds Found</span>
+          <strong id="kpi-refunds">$0</strong>
+        </div>
+        <div class="kpi kpi-red">
+          <span class="kpi-label">Threats / Anomalies</span>
+          <strong id="kpi-blocked">0</strong>
+        </div>
+        <div class="kpi kpi-sky">
+          <span class="kpi-label">Time Saved</span>
+          <strong id="kpi-saved">0m</strong>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Main 2-Column Workspace -->
+    <section class="workspace">
+      <!-- Left: Approval & Safety Queue -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Approval &amp; Safety Queue</h2>
+            <p class="muted">Every money, form, and external commitment pauses here until verified.</p>
+          </div>
+          <span id="pending-badge" class="pill pill-amber">0 Pending</span>
+        </div>
+        <div id="intent-list" class="intent-list"></div>
+      </div>
+
+      <!-- Right: Trace / Vault / Audit Inspector -->
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="trace">Agent Trace &amp; PII Isolation</button>
+          <button class="tab" data-tab="vault">Encrypted PII Vault</button>
+          <button class="tab" data-tab="audit">Immutable Audit Log</button>
+        </div>
+
+        <div id="tab-trace" class="tab-content active">
+          <p class="muted small">
+            Notice that LLM context snippets contain only opaque <code>{{TOKEN}}</code> placeholders—never raw cards, emails, or SSNs.
+          </p>
+          <div id="trace-list" class="trace-list"></div>
+        </div>
+
+        <div id="tab-vault" class="tab-content">
+          <p class="muted small">
+            Encrypted at rest with Fernet AES. Decrypted strictly at execution time after explicit human approval.
+          </p>
+          <div id="vault-list" class="vault-list"></div>
+          <form id="vault-form" class="vault-form">
+            <h3>Add / Update Encrypted Secret</h3>
+            <div class="vault-inputs">
+              <input id="vault-key" type="text" placeholder="KEY_NAME (e.g. PASSPORT_NO)" required />
+              <input id="vault-val" type="password" placeholder="Secret value" required />
+              <button type="submit" class="btn btn-primary">Encrypt &amp; Save</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="tab-audit" class="tab-content">
+          <p class="muted small">Append-only compliance trail of every PolicyEngine check and human decision.</p>
+          <div id="audit-list" class="audit-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

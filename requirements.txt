@@ -1,6 +1,6 @@
 # ==============================================================================
 # Steward — Personal Chief of Staff (Homingo Hackdays A3)
-# Python >= 3.11 recommended
+# Python >= 3.11 (3.12 recommended)
 # ==============================================================================
 
 # --- Web API & Real-Time Streaming ---
@@ -18,13 +18,13 @@ email-validator>=2.2.0
 
 # --- Multi-Agent Orchestration & LLMs ---
 langgraph>=0.2.45
-langgraph-checkpoint-sqlite>=2.0.0
 langchain-core>=0.3.15
 google-genai>=1.0.0
 langchain-google-genai>=2.0.4
-litellm>=1.50.0
 
-# --- Persistence & Async Database ---
+# --- Persistence: Supabase + Postgres + Local Fallback ---
+supabase>=2.10.0
+psycopg[binary,pool]>=3.2.0
 sqlalchemy>=2.0.36
 aiosqlite>=0.20.0
 
