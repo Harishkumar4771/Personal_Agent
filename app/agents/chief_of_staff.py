@@ -10,6 +10,7 @@ from app.agents.specialists import (
     MailAgent,
 )
 from app.config import Settings
+from app.core.llm import LLMClient
 from app.core.policy import PolicyEngine, compute_inputs_hash
 from app.core.storage import StewardStore
 from app.core.vault import EncryptedVault
@@ -31,6 +32,7 @@ class ChiefOfStaff:
         self.settings = settings
         self.store = store
         self.vault = vault
+        self.llm = LLMClient(settings, vault)
         self.policy = PolicyEngine(settings)
         self.mail_agent = MailAgent()
         self.finance_agent = FinanceAgent()
@@ -58,31 +60,18 @@ class ChiefOfStaff:
         if not self.vault.list_masked() or not self.vault.can_decrypt_all():
             self.seed_demo_environment()
 
-    def _summarize_headline_with_gemini(self, items_summary: str) -> str:
-        """Optionally use Gemini on strictly vault-redacted context for the Morning Brief headline."""
+    def _summarize_headline(self, items_summary: str) -> str:
+        """Optionally use configured LLM (HF/Gemini) on strictly vault-redacted context."""
         fallback = (
             "Triaged 5 inbox items: staged $280 flight refund claim, flagged a $420 electric bill "
             "spike (4.4x normal), blocked 1 prompt-injection wire scam, and scheduled your dentist."
         )
-        if not self.settings.gemini_enabled:
-            return fallback
-        try:
-            from google import genai
-
-            safe_context = self.vault.redact_for_llm(items_summary)
-            client = genai.Client(api_key=self.settings.gemini_api_key)
-            resp = client.models.generate_content(
-                model=self.settings.gemini_model,
-                contents=(
-                    "You are Steward, an executive Chief of Staff. Summarize these triaged items "
-                    "in one crisp 1-sentence Morning Brief (under 35 words):\n" + safe_context
-                ),
-            )
-            text = (resp.text or "").strip()
-            return text or fallback
-        except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning("Gemini summary unavailable (%s); using deterministic fallback.", exc)
-            return fallback
+        generated = self.llm.generate_text(
+            "You are Steward, an executive Chief of Staff. Summarize these triaged items in one crisp 1-sentence Morning Brief (under 35 words).",
+            items_summary,
+            max_tokens=90,
+        )
+        return generated or fallback
 
     def run_morning_triage(self) -> tuple[MorningBrief, list[ActionIntent], list[AgentTraceEvent]]:
         """Run full proactive triage across inbox, calendar, bills, refunds, and forms."""
@@ -100,17 +89,19 @@ class ChiefOfStaff:
         daily_spent = self.store.get_daily_spent_usd()
 
         for email in DEMO_EMAILS:
-            triage_item, mail_trace = self.mail_agent.triage(email, self.vault)
+            triage_item, mail_trace = self.mail_agent.triage(email, self.vault, llm=self.llm)
             triage_items.append(triage_item)
             traces.append(mail_trace)
 
             proposed_intent: ActionIntent | None = None
             if triage_item.category in {"bill", "phishing"}:
-                proposed_intent, fin_trace = self.finance_agent.process_bill_email(email, self.vault)
+                proposed_intent, fin_trace = self.finance_agent.process_bill_email(
+                    email, self.vault, llm=self.llm
+                )
                 traces.append(fin_trace)
             elif triage_item.category == "refund":
                 proposed_intent, adv_traces = self.advocate_form_agent.process_refund_email(
-                    email, self.vault, self.settings.artifacts_dir
+                    email, self.vault, self.settings.artifacts_dir, llm=self.llm
                 )
                 traces.extend(adv_traces)
             elif triage_item.category == "appointment":
@@ -169,7 +160,7 @@ class ChiefOfStaff:
         refund_total = sum(
             i.amount_usd or 0.0 for i in intents if i.action_type == "submit_form"
         )
-        headline = self._summarize_headline_with_gemini(
+        headline = self._summarize_headline(
             "\n".join(f"- {t.category}: {t.summary}" for t in triage_items)
         )
         brief = MorningBrief(

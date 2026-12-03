@@ -23,9 +23,13 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     database_url: str = ""
 
-    # LLM settings
+    # LLM settings (supports 'auto', 'huggingface', or 'gemini')
+    llm_provider: str = "auto"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    hf_token: str = ""
+    hf_model: str = "Qwen/Qwen2.5-72B-Instruct"
+    hf_base_url: str = "https://router.huggingface.co/v1"
 
     # Vault encryption key (Fernet key; ephemeral dev key generated if blank)
     vault_master_key: str = ""
@@ -46,6 +50,23 @@ class Settings(BaseSettings):
     @property
     def gemini_enabled(self) -> bool:
         return bool(self.gemini_api_key.strip())
+
+    @property
+    def hf_enabled(self) -> bool:
+        return bool(self.hf_token.strip())
+
+    @property
+    def active_llm_label(self) -> str:
+        pref = self.llm_provider.strip().lower()
+        if pref == "huggingface" and self.hf_enabled:
+            return f"HuggingFace ({self.hf_model})"
+        if pref == "gemini" and self.gemini_enabled:
+            return f"Gemini ({self.gemini_model})"
+        if self.hf_enabled:
+            return f"HuggingFace ({self.hf_model})"
+        if self.gemini_enabled:
+            return f"Gemini ({self.gemini_model})"
+        return "Deterministic Fallback"
 
 
 @lru_cache

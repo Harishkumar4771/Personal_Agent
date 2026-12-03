@@ -37,8 +37,8 @@ async function fetchStatus() {
   container.innerHTML = `
     <span class="pill pill-sky">${data.demo_mode ? "DEMO SANDBOX" : "LIVE MODE"}</span>
     <span class="pill pill-slate">DB: ${escapeHtml(data.storage_backend)}</span>
-    <span class="pill ${data.gemini_enabled ? "pill-green" : "pill-slate"}">
-      ${data.gemini_enabled ? "Gemini Active" : "Deterministic Fallback"}
+    <span class="pill ${data.llm_enabled ? "pill-green" : "pill-slate"}">
+      LLM: ${escapeHtml(data.llm_provider || "Deterministic Fallback")}
     </span>
     <span class="pill pill-slate">Cap: $${data.max_single_payment_usd}/tx</span>
   `;
