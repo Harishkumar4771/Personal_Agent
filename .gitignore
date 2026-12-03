@@ -9,3 +9,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 app/static/artifacts/
+
+.pytest_cache/
+.ruff_cache/
+app/static/artifacts/
